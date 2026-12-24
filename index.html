@@ -23,6 +23,14 @@
       align-items: flex-start;
       gap: 8px;
     }
+    #play-all {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+      cursor: pointer;
+    }
     video {
       display: block;
       flex: 0 0 auto;
@@ -78,14 +86,26 @@
     <video controls playsinline preload="none" poster="posters/gJwtcMvpvzLOTIVw.jpg" style="--ratio:0.56250000" aria-label="gubby40"><source src="videos/gJwtcMvpvzLOTIVw.mp4" type="video/mp4"></video>
     <video controls playsinline preload="none" poster="posters/H7Fcx9JLElDbP3U4.jpg" style="--ratio:0.55555556" aria-label="gubby41"><source src="videos/H7Fcx9JLElDbP3U4.mp4" type="video/mp4"></video>
   </main>
+  <button id="play-all" hidden>Play all with sound</button>
   <script>
     const videos = [...document.querySelectorAll('video')];
-    document.addEventListener('play', (event) => {
-      if (!(event.target instanceof HTMLVideoElement)) return;
+    const playAllButton = document.getElementById('play-all');
+
+    function playAll() {
+      playAllButton.hidden = true;
+
       for (const video of videos) {
-        if (video !== event.target && !video.paused) video.pause();
+        video.muted = false;
+        video.play().catch(error => {
+          if (error.name === 'NotAllowedError') {
+            playAllButton.hidden = false;
+          }
+        });
       }
-    }, true);
+    }
+
+    playAllButton.addEventListener('click', playAll);
+    playAll();
   </script>
 </body>
 </html>
